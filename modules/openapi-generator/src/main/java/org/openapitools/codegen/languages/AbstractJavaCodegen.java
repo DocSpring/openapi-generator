@@ -1633,6 +1633,11 @@ public abstract class AbstractJavaCodegen extends DefaultCodegen implements Code
                 return super.toDefaultValue(schema);
             }
             return null;
+        } else if (ModelUtils.isAnyType(schema) && schema.getDefault() == null) {
+            // A schema of any type (an Object) without a default has none. DefaultCodegen's "null" made an optional,
+            // nullable property `JsonNullable.of(null)`, so a model sent `"value": null` for a property that was never
+            // set, which an API that doesn't allow null rejects.
+            return null;
         }
 
         return super.toDefaultValue(schema);
